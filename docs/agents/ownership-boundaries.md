@@ -32,6 +32,10 @@ scripts/run_composed_eval.sh ../java-streams-skill main
 scripts/run_composed_eval.sh ../java-optionals-skill main
 ```
 
+The runner bundles both skills and every file under `rules/` of both checkouts, because a domain
+package can ship an always-on rule of its own. It lists the staged files under `Rules:` and stops
+when both checkouts ship a rule file with the same path.
+
 A result only counts when both skills were activated. Check every solution before reading its
 score:
 

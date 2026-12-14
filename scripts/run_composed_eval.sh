@@ -7,13 +7,15 @@ Usage:
   scripts/run_composed_eval.sh <path-to-domain-skill-repo> <main|reference|regression> [scenario ...] [-- tessl eval run args...]
 
 Runs a domain skill's hosted eval suite with BOTH the domain skill and java-functional-style as
-the injected context. This is the composition check from docs/agents/ownership-boundaries.md:
+the injected context, together with the always-on rules either package ships. This is the
+composition check from docs/agents/ownership-boundaries.md:
 
   domain skill alone (published) <= domain skill + java-functional-style (with-context)
 
 The domain repository is a checkout of java-streams-skill or java-optionals-skill. Its suite
 directory (evals/, evals-reference/, evals-regression/) is passed to `tessl eval run` as the
-scenarios source, and a temporary plugin that bundles both skills is passed as --context.
+scenarios source, and a temporary plugin that bundles both skills and their rules/ files is
+passed as --context.
 
 Only the with-context variant runs (--skip-baseline): the baseline for this check is the domain
 skill's own published result, not a no-context run.
@@ -96,6 +98,20 @@ for skill_dir in "${domain_skill_dirs[@]}"; do
 done
 cp -a "$repo_root/skills/java-functional-style" "$composed/skills/java-functional-style"
 cp -a "$repo_root/rules/." "$composed/rules/"
+# A domain plugin can ship an always-on rule of its own. Without it the run would measure a
+# bundle that no installation has.
+if [[ -d "$domain_repo/rules" ]]; then
+  # The trailing slash follows a symlinked rules directory, as the copy below does.
+  find "$domain_repo/rules/" -mindepth 1 ! -type d -printf '%P\0' > "$tmp_dir/domain-rules"
+  while IFS= read -r -d '' rel; do
+    if [[ -e "$composed/rules/$rel" || -L "$composed/rules/$rel" ]]; then
+      echo "Both checkouts ship rules/$rel; one would replace the other in the composed plugin." >&2
+      exit 1
+    fi
+  done < "$tmp_dir/domain-rules"
+  cp -a "$domain_repo/rules/." "$composed/rules/"
+fi
+staged_rules="$(find "$composed/rules" -mindepth 1 ! -type d -printf '%P\n' | sort)"
 # Name every bundled skill, as run_eval_suite.sh does with one, so Tessl activates them.
 skill_args=()
 for skill_dir in "${domain_skill_dirs[@]}"; do
@@ -128,6 +144,8 @@ else
 fi
 
 echo "Composition check: $(printf "%s " "${domain_skill_dirs[@]##*/}")+ java-functional-style"
+echo "Rules:"
+printf '%s\n' "$staged_rules" | sed 's/^/  /'
 echo "Domain repo:   $domain_repo ($(git -C "$domain_repo" rev-parse --short HEAD))"
 echo "Companion:     $(git -C "$repo_root" rev-parse --short HEAD)"
 echo "Suite:         $suite ($source_dir)"
