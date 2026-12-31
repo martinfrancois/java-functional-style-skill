@@ -32,6 +32,18 @@ key_file="${DEEPSEEK_API_KEY_FILE:-$HOME/deepseek-api-key}"
 runs=2; par=3; mode=baseline; start=1; summary=0
 while [ $# -gt 0 ]; do
   case "$1" in
+    -n|-p|-m|-s)
+      if [ $# -lt 2 ]; then
+        echo "$1 requires a value" >&2
+        exit 2
+      fi
+      if [[ "$1" != -m && ! "$2" =~ ^[1-9][0-9]*$ ]]; then
+        echo "$1 requires a positive integer" >&2
+        exit 2
+      fi
+      ;;
+  esac
+  case "$1" in
     -n) runs="$2"; shift 2 ;;
     -p) par="$2"; shift 2 ;;
     -m) mode="$2"; shift 2 ;;
@@ -51,11 +63,24 @@ if [ "$summary" = 1 ]; then
   for d in "$out"/*/; do
     [ -d "$d" ] || continue
     name="$(basename "$d")"
+    valid=()
+    for file in "$d"/run-*/assessment.json; do
+      [ -f "$file" ] || continue
+      if jq -se 'length == 1 and (.[0].assessmentResults |
+          type == "array" and length > 0 and
+          all(.[]; (.score | type == "number") and (.max_score | type == "number")) and
+          (map(.max_score) | add) > 0)' "$file" >/dev/null 2>&1; then
+        valid+=("$file")
+      else
+        echo "Skipping invalid assessment: $file" >&2
+      fi
+    done
+    [ "${#valid[@]}" -gt 0 ] || continue
     jq -s -r --arg n "$name" '
       map(.assessmentResults | (100 * (map(.score) | add) / (map(.max_score) | add)))
       | select(length > 0)
       | "\($n)\t\(length) runs\tmean=\((add / length) | round)\tmin=\(min | round)\tmax=\(max | round)"' \
-      "$d"/run-*/assessment.json 2>/dev/null || true
+      "${valid[@]}"
   done
   exit 0
 fi
@@ -104,6 +129,6 @@ export out mode cfg key_file repo
 
 runs_to_do=()
 for s in "$@"; do
-  for i in $(seq "$start" $((start + runs - 1))); do runs_to_do+=("$s"$'\t'"$i"); done
+  for i in $(seq "$start" $((start + runs - 1))); do runs_to_do+=("$s" "$i"); done
 done
-printf '%s\n' "${runs_to_do[@]}" | xargs -P "$par" -L 1 bash -c 'solve_one "$0" "$1"'
+printf '%s\0' "${runs_to_do[@]}" | xargs -0 -n 2 -P "$par" bash -c 'solve_one "$0" "$1"'
