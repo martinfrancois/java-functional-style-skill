@@ -18,11 +18,16 @@ class AgentMetadataTests(unittest.TestCase):
                         path.parent.mkdir(parents=True)
                         path.write_text("invalid: true", encoding="utf-8")
                     result = subprocess.run(
-                        [sys.executable, SCRIPT], cwd=directory, text=True, capture_output=True
+                        [sys.executable, SCRIPT, directory], text=True, capture_output=True
                     )
                     self.assertEqual(result.returncode, 1)
                     self.assertEqual(result.stdout, "")
                     self.assertIn("openai.yaml", result.stderr)
+
+    def test_checks_this_repository_from_any_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = subprocess.run([sys.executable, SCRIPT], cwd=directory, text=True, capture_output=True)
+        self.assertEqual((result.returncode, result.stderr), (0, ""))
 
 
 if __name__ == "__main__":
