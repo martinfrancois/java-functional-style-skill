@@ -64,15 +64,16 @@ if [ "$summary" = 1 ]; then
     [ -d "$d" ] || continue
     name="$(basename "$d")"
     valid=()
-    for file in "$d"/run-*/assessment.json; do
-      [ -f "$file" ] || continue
+    for run in "$d"run-*/; do
+      [ -d "$run" ] || continue
+      file="${run}assessment.json"
       if jq -se 'length == 1 and (.[0].assessmentResults |
           type == "array" and length > 0 and
           all(.[]; (.score | type == "number") and (.max_score | type == "number")) and
           (map(.max_score) | add) > 0)' "$file" >/dev/null 2>&1; then
         valid+=("$file")
       else
-        echo "Skipping invalid assessment: $file" >&2
+        echo "Skipping missing or invalid assessment: $file" >&2
       fi
     done
     [ "${#valid[@]}" -gt 0 ] || continue
