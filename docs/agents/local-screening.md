@@ -90,7 +90,7 @@ What one run does:
    agent; the key reaches only the DeepSeek API call. The agent cannot compile either, which
    matches Tessl's judge grading the files as written.
 3. Calls `scripts/local_screen_judge.py`, which sends the task, the checklist from `criteria.json`,
-   the files the agent wrote (skipping `.class` files, anything under `.claude/`, and files over
+   the files the agent wrote (skipping `CLAUDE.md`, `.class` files, anything under `.claude/`, and files over
    60,000 bytes, with the API key redacted if the agent copied it anywhere) to the judge. The judge
    runs from an empty directory with `--setting-sources local` and auto-memory off, so your own
    `CLAUDE.md`, the project's, and your saved memories stay out of the grading, as they stay out of
@@ -102,8 +102,8 @@ What one run does:
    with the judge's reason.
 
 Six parallel runs are fine on an ordinary developer machine; each solver run is one `claude`
-process waiting on the network. A full pass over fifty scenarios, two runs each, takes about
-twenty minutes and under two dollars.
+process waiting on the network. A full pass over the 15 scenarios in this repository at two runs
+each starts 30 solver runs. Time and cost depend on the model and the size of each response.
 
 ## Reading The Output
 
