@@ -4,6 +4,14 @@
 
 This page captures the internal pre-submission procedure for skill and eval changes.
 
+## Command
+
+Run `bash scripts/pre_submit_gate.sh --help` from the repository root to see the
+targeting options. Use `bash scripts/pre_submit_gate.sh` with the selected options
+after local validation. The gate starts with the quality review and then runs targeted hosted
+evaluations before broader suites. Skip the manual review command below when you run the gate,
+because a second review spends credits again.
+
 ## Rules
 
 - Run `tessl review run --workspace martinfrancois --threshold 100 skills/java-functional-style/SKILL.md`
@@ -11,13 +19,9 @@ This page captures the internal pre-submission procedure for skill and eval chan
 - Run local validation before hosted evals:
 
   ```bash
-  python3 scripts/validate_skill.py skills/java-functional-style
-  python3 scripts/validate_eval_criteria.py evals evals-reference evals-regression
-  python3 -m py_compile scripts/*.py
-  bash -n scripts/*.sh
-  python3 scripts/validate_json_files.py
-  python3 scripts/validate_openai_agent_yaml.py
-  tessl plugin lint .
+  bash scripts/validate_repo.sh
+  python3 scripts/test_validate_eval_criteria.py
+  bash scripts/test_read_release_pr_output.sh
   ```
 
 - Start hosted evals with targeted affected scenarios.

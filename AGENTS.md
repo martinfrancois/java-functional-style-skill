@@ -9,7 +9,6 @@ Before starting any task, open [Workflow](docs/agents/workflow.md) and follow it
 When the user corrects wording, naming, scope, eval design, public metadata, or project policy, make
 that correction durable in the relevant file under `docs/agents/`.
 
-
 ## Maintenance
 
 `AGENTS.md` is intentionally minimal. Don't add topic-specific guidance here. See
@@ -23,6 +22,7 @@ that correction durable in the relevant file under `docs/agents/`.
 - [README Guidance](docs/agents/readme.md)
 - [Skill Behavior](docs/agents/skill-behavior.md)
 - [Eval Guidance](docs/agents/evals.md)
+- [Pre-Submit Gate](docs/agents/pre-submit-gate.md)
 - [Local Screening With DeepSeek](docs/agents/local-screening.md)
 - [Public Metadata And OSS Readiness](docs/agents/public-metadata.md)
 - [Repository Settings](docs/agents/repository-settings.md)
