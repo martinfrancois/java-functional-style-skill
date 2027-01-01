@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.2](https://github.com/martinfrancois/java-functional-style-skill/compare/v1.0.1...v1.0.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **scripts:** fail validation when no OpenAI agent metadata files exist ([37f1246](https://github.com/martinfrancois/java-functional-style-skill/commit/37f1246d941d64d0e668d68b29c1efd25bae3d34))
+* **scripts:** find the agent metadata from any working directory ([8bc4948](https://github.com/martinfrancois/java-functional-style-skill/commit/8bc4948d2be9d681d6acae23fc38b6b174437eb9))
+* **scripts:** validate screening arguments and preserve paths and valid assessments ([6c603e4](https://github.com/martinfrancois/java-functional-style-skill/commit/6c603e4c26a5a4c5f4ef8ddd54265a3b0812a515))
+* **scripts:** warn about runs without an assessment in the summary ([918d85e](https://github.com/martinfrancois/java-functional-style-skill/commit/918d85e3aae370f006fdddee514b22b582cdd1e1))
+
 ## [1.0.1](https://github.com/martinfrancois/java-functional-style-skill/compare/v1.0.0...v1.0.1) (2026-11-01)
 
 
